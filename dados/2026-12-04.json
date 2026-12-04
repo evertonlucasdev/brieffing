@@ -1,0 +1,28 @@
+{
+  "data": "2026-12-04",
+  "destaque": "Reunião de finalização do Painel SCE hoje; segunda concentra Engenharia de Dados e Filosofia",
+  "prazos": [
+    {"data": "2026-12-04", "projeto": "Painel SCE", "acao": "Reunião de finalização"},
+    {"data": "2026-12-07", "projeto": "Engenharia de Dados", "acao": "Entrega da Parte 3"},
+    {"data": "2026-12-07", "projeto": "Filosofia", "acao": "Prova"},
+    {"data": "2026-12-08", "projeto": "AlarMed", "acao": "Entrega final e apresentação"}
+  ],
+  "top3": [
+    {"projeto": "Painel SCE", "prazo": "2026-12-04", "acao": "Levar o estado do painel e o relatório para a reunião"},
+    {"projeto": "Engenharia de Dados", "prazo": "2026-12-07", "acao": "Finalizar a Parte 3"},
+    {"projeto": "AlarMed", "prazo": "2026-12-08", "acao": "Revisar a entrega e ensaiar a apresentação"}
+  ],
+  "projetos": [
+    {"nome": "Painel SCE", "status": "em finalização", "acao": "Reunião de finalização"},
+    {"nome": "Engenharia de Dados", "status": "em andamento", "acao": "Finalizar e entregar a Parte 3"},
+    {"nome": "Filosofia", "status": "em andamento", "acao": "Estudar para a prova"},
+    {"nome": "AlarMed", "status": "em andamento", "acao": "Preparar a apresentação do front-end"},
+    {"nome": "Engenharia de Software", "status": "em andamento", "acao": "Concluir a entrega do AlarMed"},
+    {"nome": "Página interna", "status": "em andamento", "acao": "Gerar as seções restantes"},
+    {"nome": "BRAINIAC e NUJEF", "status": "em andamento"},
+    {"nome": "Automação de respostas", "status": "parado há 14+ dias", "acao": "Retomar a migração"},
+    {"nome": "Automações internas", "status": "em andamento"},
+    {"nome": "Agência digital", "status": "pausado"},
+    {"nome": "Glossário Sergipano de Libras", "status": "pausado"}
+  ]
+}
