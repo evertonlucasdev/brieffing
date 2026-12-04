@@ -1,16 +1,23 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Arquivo</title><style>:root{color-scheme:light dark;--bg:#fff;--ink:#0b0b10;--mute:#5b6168;--rule:#e3e6e8;--green:#00a862;--mist:#eafaf2;--warn:#d9480f}
-@media(prefers-color-scheme:dark){:root{--bg:#07130d;--ink:#e9f3ee;--mute:#9fb2a8;--rule:#1f3229;--green:#2fd08a;--mist:#0e2419;--warn:#ff8a4c}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
-main{max-width:860px;margin:0 auto;padding:32px 18px 56px}nav{display:flex;gap:18px;flex-wrap:wrap}a{color:var(--green)}
-h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:6px 0 28px}h2{font-size:20px;margin:36px 0 10px}
-.m{color:var(--mute);margin:24px 0 0}.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.day{border:1px solid var(--rule);border-radius:8px;padding:8px;min-height:104px;font-size:13px;overflow-wrap:anywhere}
-.day.now{border:2px solid var(--green)}.day b{display:block;font-size:14px}.ev{background:var(--mist);border-radius:5px;padding:4px 6px;margin-top:6px}
-ul,ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}li{padding:12px 0;border-bottom:1px solid var(--rule)}
-li span{color:var(--mute);display:block;font-size:15px}.w{color:var(--warn)}
-@media(max-width:640px){.week{grid-template-columns:1fr}.day{min-height:0}}</style></head>
+<meta name="robots" content="noindex"><title>Arquivo</title><style>:root{color-scheme:dark;--bg:#120f30;--card:rgba(30,26,68,.78);--ink:#f6f3ff;--mute:#c3bde0;--rule:rgba(255,255,255,.14);--green:#2fd08a;--warn:#ff9d5c;--gold:#ffd166}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1280px;margin:0 auto;padding:16px 16px 56px}nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px}a{color:var(--green)}a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+h1{font-size:clamp(26px,3vw,34px);margin:0;line-height:1.15}h2{font-size:19px;margin:0 0 10px}
+.topo{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px}
+.ceu{border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(ellipse 55% 65% at 4% 52%,#ff7e62 0,rgba(233,58,122,.75) 35%,transparent 75%),radial-gradient(ellipse 52% 58% at 52% 50%,rgba(18,165,164,.95) 0,rgba(22,108,142,.6) 55%,transparent 85%),linear-gradient(165deg,#241a5c,#3b2068 45%,#17285a)}
+.ceu h1{padding:18px 22px 0}.ceu svg{display:block;width:100%;height:auto;margin:auto 0}.ceu .cel,.legenda{display:none}
+.painel{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.data{margin:0;color:var(--mute)}.destaque{margin:0;font-size:18px;line-height:1.35;font-weight:600;border-left:4px solid var(--gold);padding-left:12px}
+ul,ol{list-style:none;margin:0;padding:0}.top li{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:10px;align-items:center;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:rgba(255,255,255,.05)}
+.top svg{width:36px;height:36px}span{display:block;color:var(--mute);font-size:14px}.painel>a{margin-top:auto}
+.baixo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px;margin-top:14px;align-items:start}
+.bloco{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:18px}
+.lista li{padding:10px 0;border-top:1px solid var(--rule)}.grade{columns:2;column-gap:24px}.grade li{break-inside:avoid}
+span.w{color:var(--warn);font-weight:600}.arq{max-width:760px}
+@media(max-width:960px){.topo,.baixo{grid-template-columns:minmax(0,1fr)}.ceu .pc{display:none}.ceu .cel{display:block;max-width:520px;margin:0 auto}
+.legenda{display:block;padding:0 16px 16px}.legenda li{display:grid;grid-template-columns:22px 28px minmax(0,1fr);gap:10px;align-items:center;background:rgba(18,15,48,.72);border-radius:10px;padding:8px 10px;margin-top:6px}.legenda svg{width:28px;height:28px}.legenda span{color:#e4e0f7}.legenda span.w{color:var(--warn)}}
+@media(max-width:620px){.grade{columns:1}}</style></head>
 <body><main>
-<nav><a href="index.html">Hoje</a></nav><h1>Arquivo</h1><ul><li><a href="dias/2026-12-04.html">4 de dezembro de 2026</a><span>Reunião de finalização do Painel SCE hoje; segunda concentra Engenharia de Dados e Filosofia</span></li></ul>
+<nav><a href="index.html">Hoje</a></nav><section class="bloco arq"><h1>Arquivo</h1><ul class="lista"><li><a href="dias/2026-12-04.html">4 de dezembro de 2026</a><span>Reunião de finalização do Painel SCE hoje; segunda concentra Engenharia de Dados e Filosofia</span></li></ul></section>
 </main></body></html>
