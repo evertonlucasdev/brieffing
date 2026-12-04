@@ -95,39 +95,31 @@ ul,ol{list-style:none;margin:0;padding:0}.top li{display:grid;grid-template-colu
 span.w{color:var(--warn);font-weight:600}.arq{max-width:760px}
 @media(max-width:960px){.topo,.baixo{grid-template-columns:minmax(0,1fr)}.ceu .pc{display:none}.ceu .cel{display:block;max-width:520px;margin:0 auto}
 .legenda{display:block;padding:0 16px 16px}.legenda li{display:grid;grid-template-columns:22px 28px minmax(0,1fr);gap:10px;align-items:center;background:rgba(18,15,48,.72);border-radius:10px;padding:8px 10px;margin-top:6px}.legenda svg{width:28px;height:28px}.legenda span{color:#e4e0f7}.legenda span.w{color:var(--warn)}}
-@media(max-width:620px){.grade{columns:1}}"""
+@media(max-width:620px){.grade{columns:1}}
+:root{--bg:#04060c;--mute:rgba(255,255,255,.78);--rule:rgba(255,255,255,.2)}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+.fundo{position:fixed;inset:0;z-index:-1;background:#04060c url(@img/ceu.jpg) center/cover no-repeat}
+.ceu{background:none;border-radius:0;overflow:visible}
+.painel,.bloco,.legenda li{background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 55%,rgba(255,255,255,.08)),rgba(0,0,0,.14);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 12px 36px rgba(8,4,30,.25)}
+.painel,.bloco{border-radius:26px;padding:22px}.legenda li{border-radius:16px}.legenda span{color:var(--mute)}.legenda span.w,span.w{color:#ffb783}
+.top li{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);border-radius:16px}
+a{color:#fff;text-underline-offset:4px}"""
 
 # planeta fixo por projeto: (planeta, raio, angulo preferido em graus; 0 = direita, 90 = baixo)
 PLANETAS = {"Painel SCE": ("mercurio", 17, 38), "Engenharia de Dados": ("venus", 28, 180),
             "Filosofia": ("terra", 30, 350), "AlarMed": ("marte", 25, 238),
             "Automação de respostas": ("jupiter", 46, 55), "Agência digital": ("netuno", 29, 180)}
-CORES = {"mercurio": ("#d6d2cc", "#7d7874"), "venus": ("#fff1c4", "#c99f5c"), "terra": ("#6cc4ff", "#1c4fa8"),
-         "marte": ("#f08a5d", "#8f3220"), "jupiter": ("#f3dfc3", "#a9744f"), "netuno": ("#5f8fe8", "#1d2f7a")}
+ARTE = {"mercurio": "rochoso", "venus": "nublado", "terra": "oceano",
+        "marte": "deserto", "jupiter": "gigante", "netuno": "gelo"}
 
 
-def planeta(nome, x, y, r, uid, luz=(30, 30)):
-    claro, escuro = CORES[nome]
-    def el(dx, dy, rx, ry, cor, op=1):
-        return f'<ellipse cx="{x + dx * r:.1f}" cy="{y + dy * r:.1f}" rx="{rx * r:.1f}" ry="{ry * r:.1f}" fill="{cor}" opacity="{op}"/>'
-    if nome == "mercurio":
-        d = "".join(el(a, b, s, s, "#6d6864", .75) for a, b, s in ((-.35, -.3, .22), (.3, .15, .28), (-.15, .45, .15), (.35, -.45, .12), (-.55, .15, .1)))
-    elif nome == "venus":
-        d = "".join(el(a, b, w, h, c, .65) for a, b, w, h, c in ((0, -.55, .9, .12, "#fffbe8"), (-.2, -.15, 1.1, .1, "#d9ae68"), (.2, .2, 1, .13, "#fff6d6"), (-.1, .58, .85, .1, "#d3a35e")))
-    elif nome == "terra":
-        d = "".join(el(a, b, w, h, "#4fae62") for a, b, w, h in ((-.4, -.28, .34, .26), (-.18, .16, .18, .34), (.46, -.05, .3, .42), (.2, .62, .26, .14)))
-        d += "".join(el(a, b, w, h, "#fff", .75) for a, b, w, h in ((.05, -.62, .55, .09), (-.35, .45, .5, .08), (.35, .28, .4, .06), (0, .92, .5, .12)))
-    elif nome == "marte":
-        d = "".join(el(a, b, w, h, "#7a2c1d", .6) for a, b, w, h in ((-.2, .05, .45, .16), (.35, .3, .3, .22), (-.35, .45, .2, .1))) + el(0, -.9, .4, .14, "#fff4ec")
-    elif nome == "jupiter":
-        d = "".join(el(0, b, 1.2, h, c, .85) for b, h, c in ((-.7, .09, "#b98a68"), (-.38, .11, "#c4733f"), (-.05, .07, "#fff3df"), (.22, .13, "#a8603a"), (.62, .1, "#c99b76")))
-        d += el(.34, .42, .26, .15, "#c0432c")
-    else:
-        d = "".join(el(a, b, w, h, c, .55) for a, b, w, h, c in ((0, -.3, 1.1, .09, "#8fb4ff"), (.15, .3, 1, .12, "#2b44a0"), (-.3, .05, .22, .1, "#12205c")))
-    lx, ly = luz
-    return (f'<defs><clipPath id="c{uid}"><circle cx="{x:.1f}" cy="{y:.1f}" r="{r}"/></clipPath>'
-            f'<radialGradient id="g{uid}" cx="{lx}%" cy="{ly}%" r="75%"><stop offset="0" stop-color="{claro}"/><stop offset="1" stop-color="{escuro}"/></radialGradient>'
-            f'<radialGradient id="s{uid}" cx="{lx}%" cy="{ly}%" r="85%"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#05031a" stop-opacity=".8"/></radialGradient></defs>'
-            f'<g clip-path="url(#c{uid})"><circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="url(#g{uid})"/>{d}<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="url(#s{uid})"/></g>')
+def planeta(nome, x, y, r, uid, angulo=225):
+    """angulo = direcao da luz em graus (0 = direita, 90 = baixo)."""
+    return (f'<defs><linearGradient id="s{uid}" gradientUnits="userSpaceOnUse" x1="{x + r:.1f}" y1="{y:.1f}" x2="{x - r:.1f}" y2="{y:.1f}" gradientTransform="rotate({angulo:.0f} {x:.1f} {y:.1f})">'
+            '<stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".42" stop-color="#01020a" stop-opacity=".08"/>'
+            '<stop offset=".68" stop-color="#01020a" stop-opacity=".72"/><stop offset="1" stop-color="#01020a" stop-opacity=".95"/></linearGradient></defs>'
+            f'<image href="@img/{ARTE[nome]}.png" x="{x - r:.1f}" y="{y - r:.1f}" width="{2 * r}" height="{2 * r}"/>'
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r - .3:.1f}" fill="url(#s{uid})"/>')
 
 
 def icone(nome, uid):
@@ -176,23 +168,14 @@ def radar(d, celular):
     raios = [tuple(rmin[e] + (rmax[e] - rmin[e]) * i / (n - 1) for e in (0, 1)) for i in range(n)]
     pre = "m" if celular else "d"
     s = []
-    rnd = random.Random(d["data"])
-    for _ in range(70 if celular else 150):
-        s.append(f'<circle cx="{rnd.uniform(0, w):.0f}" cy="{rnd.uniform(0, h * .86):.0f}" r="{rnd.choice((.7, .9, 1.1, 1.7))}" fill="#fff" opacity="{rnd.uniform(.3, .9):.2f}"/>')
-    b = h - 700
-    if not celular:
-        s.append(f'<path fill="#1b0f3d" opacity=".92" d="M0 {662+b}L60 {650+b}L96 {655+b}Q112 {640+b} 108 {600+b}Q96 {590+b} 104 {578+b}Q122 {568+b} 128 {584+b}Q130 {598+b} 118 {602+b}Q122 {642+b} 146 {662+b}L250 {676+b}L322 {648+b}L345 {600+b}L358 {652+b}L430 {678+b}L560 {668+b}L650 {686+b}L760 {664+b}L840 {672+b}L940 {640+b}V700H0Z"/>')
-    else:
-        s.append(f'<path fill="#1b0f3d" opacity=".9" d="M0 {h-18}L50 {h-30}L90 {h-14}L120 {h-42}L132 {h-12}L220 {h-6}L300 {h-20}L400 {h-8}V{h}H0Z"/>')
     for i, (tipo, itens) in enumerate(aneis):
         rx, ry = raios[i]
         laranja = any(x[2] == "parado" for x in itens) and tipo == "sem"
-        extra = ' stroke="#ff9d5c" stroke-width="2" stroke-dasharray="7 7"' if laranja else f' stroke="#fff" stroke-width="1.4" opacity="{.22 if tipo == "pausa" else .5}"' + (' stroke-dasharray="3 7"' if tipo == "sem" else "")
+        extra = ' stroke="#ff9d5c" stroke-width="1.2" opacity=".75" stroke-dasharray="5 7"' if laranja else f' stroke="#fff" stroke-width="1" opacity="{.14 if tipo == "pausa" else .3}"' + (' stroke-dasharray="3 7"' if tipo == "sem" else "")
         s.append(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx:.0f}" ry="{ry:.0f}" fill="none"{extra}/>')
-    s.append(f'<defs><radialGradient id="{pre}sol"><stop offset="0" stop-color="#fff6c9"/><stop offset=".65" stop-color="#ffc63d"/><stop offset="1" stop-color="#ff8a24"/></radialGradient>'
-             f'<radialGradient id="{pre}halo"><stop offset=".4" stop-color="#ffbe3d" stop-opacity=".75"/><stop offset="1" stop-color="#ffbe3d" stop-opacity="0"/></radialGradient></defs>'
-             f'<circle cx="{cx}" cy="{cy}" r="{sol * 1.75}" fill="url(#{pre}halo)"/><circle cx="{cx}" cy="{cy}" r="{sol}" fill="url(#{pre}sol)"/>'
-             f'<g text-anchor="middle" fill="#3a1d00" font-weight="700"><text x="{cx}" y="{cy}" font-size="{15 if celular else 22}">HOJE</text><text x="{cx}" y="{cy + (14 if celular else 20)}" font-size="{11 if celular else 14}">{d["data"][8:]}/{d["data"][5:7]}</text></g>')
+    s.append(f'<defs><radialGradient id="{pre}halo"><stop offset=".48" stop-color="#ffb347" stop-opacity=".8"/><stop offset=".66" stop-color="#ff8a1f" stop-opacity=".24"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient></defs>'
+             f'<circle cx="{cx}" cy="{cy}" r="{sol * 2.1}" fill="url(#{pre}halo)"/><image href="@img/sol.png" x="{cx - sol}" y="{cy - sol}" width="{2 * sol}" height="{2 * sol}"/>'
+             f'<g text-anchor="middle" fill="#fff" font-weight="700" stroke="#6b2600" stroke-width="3" paint-order="stroke"><text x="{cx}" y="{cy}" font-size="{15 if celular else 22}">HOJE</text><text x="{cx}" y="{cy + (14 if celular else 20)}" font-size="{11 if celular else 14}">{d["data"][8:]}/{d["data"][5:7]}</text></g>')
     ocupado = [(cx - sol - 8, cy - sol - 8, cx + sol + 8, cy + sol + 8)]
     corpos, rotulos, ordem = [], [], []
     num = 0
@@ -201,7 +184,7 @@ def radar(d, celular):
         for nome, quando, estado in itens:
             num += 1
             chave, r, pref = PLANETAS[nome]
-            r = round(r * .55) if celular else r
+            r = round(r * .66) if celular else round(r * 1.22)
             lw = max(len(nome) * 10.2, len(quando) * 8.6) + 26
             opcoes = []
             for passo in range(0, 181, 6):
@@ -224,8 +207,8 @@ def radar(d, celular):
             ocupado += caixas
             dx, dy = cx - x, cy - y
             dist = math.hypot(dx, dy) or 1
-            luz = (round(50 + 30 * dx / dist), round(50 + 30 * dy / dist))
-            apagado = ' opacity=".5"' if estado == "pausa" else ""
+            luz = math.degrees(math.atan2(dy, dx))
+            apagado = ' opacity=".62"' if estado == "pausa" else ""
             g = planeta(chave, x, y, r, f"{pre}{num}", luz)
             if estado == "parado":
                 g += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r + 4}" fill="none" stroke="#ff9d5c" stroke-width="2"/>'
@@ -234,7 +217,7 @@ def radar(d, celular):
                 corpos.append(f'<circle cx="{x + r:.1f}" cy="{y - r:.1f}" r="9" fill="#120f30" stroke="#fff"/><text x="{x + r:.1f}" y="{y - r + 4:.1f}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">{num}</text>')
             else:
                 cor = "#ffb783" if estado == "parado" else "#e4e0f7"
-                rotulos.append(f'<rect x="{caixa[0]:.1f}" y="{caixa[1]:.1f}" width="{lw:.0f}" height="52" rx="8" fill="#140f33" opacity=".86"/>'
+                rotulos.append(f'<rect x="{caixa[0]:.1f}" y="{caixa[1]:.1f}" width="{lw:.0f}" height="52" rx="14" fill="#000" fill-opacity=".34" stroke="#fff" stroke-opacity=".28"/>'
                                f'<g text-anchor="middle"><text x="{x:.1f}" y="{caixa[1] + 22:.1f}" font-size="17" font-weight="700" fill="#fff">{escape(nome)}</text>'
                                f'<text x="{x:.1f}" y="{caixa[1] + 42:.1f}" font-size="15" fill="{cor}">{escape(quando)}</text></g>')
             ordem.append((num, nome, quando, estado))
@@ -244,11 +227,15 @@ def radar(d, celular):
     return svg, ordem
 
 
+def fundo():
+    return '<div class="fundo" aria-hidden="true"></div>'
+
+
 def pagina(titulo, corpo):
     return f"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>{escape(titulo)}</title><style>{CSS}</style></head>
-<body><main>
+<body>{fundo()}<main>
 {corpo}
 </main></body></html>
 """
@@ -283,10 +270,10 @@ def main():
     (RAIZ / "dias").mkdir(exist_ok=True)
     for d in dias:
         nav = '<nav><a href="../index.html">Hoje</a></nav>'
-        (RAIZ / "dias" / f'{d["data"]}.html').write_text(brief(d, nav, "../arquivo.html"), encoding="utf-8")
-    (RAIZ / "index.html").write_text(brief(dias[0], "", "arquivo.html"), encoding="utf-8")
+        (RAIZ / "dias" / f'{d["data"]}.html').write_text(brief(d, nav, "../arquivo.html").replace("@img/", "../img/"), encoding="utf-8")
+    (RAIZ / "index.html").write_text(brief(dias[0], "", "arquivo.html").replace("@img/", "img/"), encoding="utf-8")
     links = "".join(f'<li><a href="dias/{d["data"]}.html">{longa(d["data"])}</a><span>{escape(d["destaque"])}</span></li>' for d in dias)
-    (RAIZ / "arquivo.html").write_text(pagina("Arquivo", f'<nav><a href="index.html">Hoje</a></nav><section class="bloco arq"><h1>Arquivo</h1><ul class="lista">{links}</ul></section>'), encoding="utf-8")
+    (RAIZ / "arquivo.html").write_text(pagina("Arquivo", f'<nav><a href="index.html">Hoje</a></nav><section class="bloco arq"><h1>Arquivo</h1><ul class="lista">{links}</ul></section>').replace("@img/", "img/"), encoding="utf-8")
     print(f"ok: {len(dias)} dia(s)")
 
 
