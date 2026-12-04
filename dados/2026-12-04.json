@@ -8,15 +8,15 @@
     {"data": "2026-12-08", "projeto": "AlarMed", "acao": "Entrega final e apresentação"}
   ],
   "top3": [
-    {"projeto": "Painel SCE", "prazo": "2026-12-04", "acao": "Levar o estado do painel e o relatório para a reunião"},
+    {"projeto": "Painel SCE", "prazo": "2026-12-04", "acao": "Conferir a carga e levar o estado do painel e o relatório para a reunião"},
     {"projeto": "Engenharia de Dados", "prazo": "2026-12-07", "acao": "Finalizar a Parte 3"},
-    {"projeto": "AlarMed", "prazo": "2026-12-08", "acao": "Revisar a entrega e ensaiar a apresentação"}
+    {"projeto": "AlarMed", "prazo": "2026-12-08", "acao": "Fechar a entrega final com o grupo e ensaiar a apresentação"}
   ],
   "projetos": [
     {"nome": "Painel SCE", "status": "em finalização", "acao": "Reunião de finalização"},
     {"nome": "Engenharia de Dados", "status": "em andamento", "acao": "Finalizar e entregar a Parte 3"},
     {"nome": "Filosofia", "status": "em andamento", "acao": "Estudar para a prova"},
-    {"nome": "AlarMed", "status": "em andamento", "acao": "Preparar a apresentação do front-end"},
+    {"nome": "AlarMed", "status": "em andamento", "acao": "Fechar a entrega final e preparar a apresentação do front-end"},
     {"nome": "Engenharia de Software", "status": "em andamento", "acao": "Concluir a entrega do AlarMed"},
     {"nome": "Página interna", "status": "em andamento", "acao": "Gerar as seções restantes"},
     {"nome": "BRAINIAC e NUJEF", "status": "em andamento"},
