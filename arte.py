@@ -4,6 +4,7 @@ So precisa rodar quando a arte mudar. Requer numpy e Pillow."""
 from pathlib import Path
 import numpy as np
 from PIL import Image
+from gerar import ACHATA, BARRA, BRACOS, GIRO, K, PASSO, R0
 
 SAIDA = Path(__file__).resolve().parent / "img"
 RNG = np.random.default_rng(11)
@@ -107,12 +108,42 @@ def esfera(tipo, tam=420):
             cor = rampa(v, [(.32, (24, 48, 118)), (.5, (44, 88, 170)), (.68, (86, 140, 208))])
             cor = mistura(cor, (214, 232, 250), passo(.66, .8, fbm(x * 3, y * 17, z * 3, 5)) * .7)
             atm, forca = (110, 180, 255), .85
-    else:  # sol
+    elif tipo in ("jade", "violeta"):
+        w = fbm(x * 2.5, y * 7, z * 2.5, 6, .6) - .5
+        v = fbm((y + w * .13) * 6, y * 0 + 4.5, y * 0 + 1.5, 5, .66) + (fbm(x * 5 + w * 8, y * 20, z * 5, 5) - .5) * .18
+        tons = ((22, 74, 70), (58, 128, 108), (150, 196, 164), (90, 156, 130), (196, 224, 196)) if tipo == "jade" else ((58, 38, 92), (104, 72, 148), (188, 156, 208), (130, 96, 172), (222, 200, 232))
+        cor = rampa(v, list(zip((.3, .42, .52, .58, .7), tons)))
+        atm, forca = ((150, 235, 200) if tipo == "jade" else (200, 165, 255)), .75
+    elif tipo == "gelado":
+        h = fbm(x * 3, y * 3, z * 3, 7, .6)
+        cor = rampa(h, [(.32, (128, 158, 184)), (.5, (192, 212, 226)), (.7, (240, 246, 250))])
+        fenda = np.abs(fbm(x * 4 + h * 2, y * 4, z * 4, 6, .6) - .5)
+        cor = mistura(cor, (112, 98, 96), passo(.022, .002, fenda) * .8)
+        cor = crateras(cor, x, y, z, 40, .02, .1, .16)
+        atm, forca = (180, 215, 255), .5
+    elif tipo == "vulcanico":
+        h = fbm(x * 3.4, y * 3.4, z * 3.4, 7, .62)
+        cor = rampa(h, [(.3, (26, 20, 22)), (.52, (62, 48, 46)), (.72, (104, 84, 74))])
+        veio = np.abs(fbm(x * 3 + h * 2.5, y * 3 + h, z * 3, 6, .6) - .5)
+        quente = passo(.45, .65, fbm(x * 2, y * 2, z * 2, 4))
+        cor = mistura(cor, (255, 108, 20), passo(.03, .004, veio) * (.35 + .65 * quente))
+        cor = mistura(cor, (255, 214, 110), passo(.008, .001, veio) * quente)
+        atm, forca = (210, 96, 60), .5
+    elif tipo == "arido":
+        h = fbm(x * 2.6, y * 4, z * 2.6, 8, .62)
+        cor = rampa(h, [(.32, (98, 76, 54)), (.48, (160, 128, 88)), (.6, (198, 170, 124)), (.74, (224, 204, 168))])
+        cor = crateras(cor, x, y, z, 130, .015, .12, .28)
+        atm, forca = (224, 200, 160), .35
+    else:  # sois
         g = fbm(x * 17, y * 17, z * 17, 5, .65)
         m = fbm(x * 3, y * 3, z * 3, 5)
         cor = rampa(g * .7 + m * .3, [(.34, (214, 90, 12)), (.48, (250, 154, 28)), (.58, (255, 202, 72)), (.68, (255, 240, 170))])
-    if tipo == "sol":
-        cor = cor * (.72 + .36 * nz ** .6)[..., None] + np.array((60, 10, 0)) * ((1 - nz) ** 2)[..., None]
+    if tipo in ("sol_azul", "sol_vermelho"):
+        brilho = np.clip((cor @ np.array((.3, .55, .15))) / 255, 0, 1)
+        tons = ((60, 105, 220), (125, 180, 255), (200, 228, 255), (250, 253, 255)) if tipo == "sol_azul" else ((110, 18, 8), (190, 48, 18), (240, 100, 44), (255, 178, 110))
+        cor = rampa(brilho, list(zip((.4, .62, .78, .94), tons)))
+    if tipo.startswith("sol"):
+        cor = cor * (.72 + .36 * nz ** .6)[..., None] + np.array((0, 10, 60) if tipo == "sol_azul" else (60, 10, 0)) * ((1 - nz) ** 2)[..., None]
     else:
         cor = cor * (.42 + .62 * nz ** .55)[..., None]
         borda = ((1 - nz) ** 2.6)[..., None] * forca
@@ -159,8 +190,105 @@ def ceu(w=2400, h=1500):
     Image.fromarray(np.clip(cor, 0, 255).astype(np.uint8)).save(SAIDA / "ceu.jpg", quality=84, optimize=True, progressive=True)
 
 
+def galaxia(w=2100, h=1400):
+    """Via Lactea vista de cima: barra central, dois bracos principais, dois menores e um esporao.
+    O disco sai com transparencia, e o gerar.py pousa os sistemas sobre os mesmos bracos."""
+    cx, cy, seno = .5 * w / h, .5, np.sin(np.radians(PASSO))
+    x, y = np.meshgrid(np.arange(w) / h, np.arange(h) / h)
+    o = x * 0
+    dx, dy = x - cx, y - cy
+    u, v = dx * np.cos(GIRO) + dy * np.sin(GIRO), (-dx * np.sin(GIRO) + dy * np.cos(GIRO)) / ACHATA
+    r = np.maximum(np.sqrt(u ** 2 + v ** 2), .004)
+    n1, n2 = fbm(x * 7, y * 7, o + 3, 7, .62), fbm(x * 7, y * 7, o + 21, 7, .62)
+    n3, n4 = fbm(x * 3, y * 3, o + 14, 5, .55), fbm(x * 3, y * 3, o + 27, 5, .55)
+    fora = passo(.15, .3, r)  # a irregularidade cresce longe do centro
+    rn = np.maximum(r * (1 + ((n2 - .5) * .17 + (n4 - .5) * .16) * fora), .004)
+    tn = np.arctan2(v, u) + ((n1 - .5) * .48 + (n3 - .5) * .5) * fora
+    s = tn - K * np.log(rn) + (n2 - .5) * .9  # constante ao longo de um braco
+    fios = .5 + (fbm(np.cos(s) * 4.6, np.sin(s) * 4.6, np.log(rn) * 2.7, 6, .66) - .5) * (.35 + .65 * fora)  # filamentos
+    s2 = tn - 1.7 * np.log(rn) + (n1 - .5) * 1.2
+    plumas = fbm(np.cos(s2) * 6.5, np.sin(s2) * 6.5, np.log(rn) * 3 + 9, 6, .66)  # ramos que escapam dos bracos
+    manchas = .5 + .95 * passo(.32, .68, fbm(x * 9, y * 9, o + 31, 6, .62))
+    gran = passo(.3, .76, fbm(x * 22, y * 22, o + 8, 6, .65))
+    borda = passo(.75, .48, r)
+    bracos, poeira, entorno = np.zeros_like(r), np.zeros_like(r), np.zeros_like(r)
+    for fase, ini, fim, forca, larg in BRACOS:
+        d = np.angle(np.exp(1j * (tn - fase - K * np.log(rn / R0)))) * rn * seno  # distancia ate o braco
+        wid = larg * (.65 + 1.3 * rn)
+        trecho = passo(ini * .84, ini * 1.12, rn) * passo(fim, fim * .74, rn) * forca
+        bracos += np.exp(-(d / wid) ** 2) * trecho
+        entorno += np.exp(-(d / (wid * 2.5)) ** 2) * trecho
+        poeira = np.maximum(poeira, np.exp(-((d - wid * 1.02) / (wid * .4)) ** 2) * trecho)  # faixa escura na borda interna
+    cor = np.zeros((h, w, 3))
+    cor += np.array((96, 100, 142)) * (np.exp(-r / .32) * .7 * (.35 + 1.3 * fios) * borda)[..., None]
+    tom = rampa(rn, [(.15, (226, 198, 170)), (.27, (170, 176, 218)), (.44, (116, 154, 236)), (.72, (90, 122, 208))])
+    cor += tom * (bracos * manchas * (.32 + .95 * gran) * (.45 + 1.15 * passo(.28, .72, fios)) * (1.05 - r) * borda)[..., None]
+    cor += tom * (entorno * passo(.5, .76, plumas) * (.4 + gran) * .42 * fora * borda)[..., None]
+    rosa = bracos * passo(.63, .77, fbm(x * 28, y * 28, o + 12, 5)) * passo(.19, .26, r) * borda
+    cor += np.array((232, 96, 148)) * (rosa * .8)[..., None]
+    escura = poeira * passo(.34, .66, fbm(x * 17 + n1 * 3, y * 17, o + 5, 7, .66))
+    veios = passo(.55, .7, fios) * passo(.19, .3, r) * np.exp(-r / .5)
+    cor *= (1 - np.clip(escura * .82 + veios * .28, 0, .86))[..., None]
+    cor += np.array((40, 22, 14)) * (escura * .55 * borda)[..., None]
+    # barra, anel interno e bojo
+    bu, bv = u * np.cos(BARRA) + v * np.sin(BARRA), -u * np.sin(BARRA) + v * np.cos(BARRA) + (n1 - .5) * .018
+    anel = np.exp(-((np.sqrt((bu / 1.1) ** 2 + (bv / .8) ** 2) - R0 * .96) / .013) ** 2)
+    cor += np.array((196, 176, 190)) * (anel * .3 * (.3 + gran))[..., None]
+    ao_longo = np.abs(bu) / R0
+    barra = np.exp(-(ao_longo / 1.0) ** 5 - (bv / (.047 - .012 * np.minimum(ao_longo, 1))) ** 2)
+    cor *= (1 - .45 * barra)[..., None]
+    cor += np.array((255, 198, 128)) * (barra * (.98 - .28 * np.minimum(ao_longo, 1)) * (.74 + .5 * gran))[..., None]
+    curva = bv - np.sign(bu) * (.006 + .03 * ao_longo ** 2)
+    faixa = np.exp(-(curva / .009) ** 2) * passo(.2, .45, ao_longo) * passo(1.12, .78, ao_longo) * passo(.34, .66, fbm(x * 30, y * 30, o + 41, 5, .65))
+    cor *= (1 - .46 * faixa)[..., None]
+    for lado in (-1, 1):  # nos nas pontas da barra, onde nascem os bracos principais
+        no = np.exp(-(((bu - lado * R0 * .99) / .024) ** 2 + (bv / .02) ** 2))
+        cor += np.array((236, 214, 232)) * (no * (.25 + .9 * gran))[..., None]
+    cor += np.array((212, 160, 112)) * (np.exp(-(r / .12) ** 1.5) * .4)[..., None]
+    cor += np.array((255, 226, 182)) * (np.exp(-(r / .05) ** 1.7) * .72)[..., None]
+    cor += np.array((255, 246, 228)) * (np.exp(-(r / .019) ** 2) * .85)[..., None]
+    # estrelas soltas
+    frias = np.array([(170, 195, 255), (255, 255, 255), (255, 232, 200), (255, 204, 160)])
+    def soma(uu, vv, b, p):
+        px = (cx + uu * np.cos(GIRO) - vv * ACHATA * np.sin(GIRO)) * h
+        py = (cy + uu * np.sin(GIRO) + vv * ACHATA * np.cos(GIRO)) * h
+        ok = (px >= 1) & (px < w - 1) & (py >= 1) & (py < h - 1)
+        np.add.at(cor, (py[ok].astype(int), px[ok].astype(int)), frias[RNG.choice(4, ok.sum(), p=p)] * b[ok][:, None])
+    for fase, ini, fim, forca, larg in BRACOS:
+        m = int(52000 * forca * (fim - ini))
+        rr = ini + (fim - ini) * RNG.beta(1.3, 1.8, m)
+        t = fase + K * np.log(rr / R0) + RNG.normal(0, larg * .8, m) * (.65 + 1.3 * rr) / (rr * seno)
+        soma(rr * np.cos(t), rr * np.sin(t), (.06 + .74 * RNG.random(m) ** 5) * passo(.75, .5, rr), (.46, .42, .08, .04))
+    for m, a, b_, forte in ((15000, .072, .021, .5), (7000, .034, .03, .55)):
+        pu, pv = np.clip(RNG.normal(0, a, m), -R0 * 1.05, R0 * 1.05), RNG.normal(0, b_, m)
+        soma(pu * np.cos(BARRA) - pv * np.sin(BARRA), pu * np.sin(BARRA) + pv * np.cos(BARRA), .05 + forte * RNG.random(m) ** 4, (.02, .24, .48, .26))
+    m = 30000
+    rr, t = RNG.gamma(2.1, .13, m), RNG.uniform(0, 6.283, m)
+    soma(rr * np.cos(t), rr * np.sin(t), (.03 + .34 * RNG.random(m) ** 4) * passo(.76, .48, rr), (.25, .4, .22, .13))
+    cor = np.clip(cor * .97, 0, 255)
+    alfa = np.clip(cor.max(-1) / 255 * 1.3, 0, 1)
+    rgb = np.clip(cor / np.maximum(alfa, 1 / 255)[..., None], 0, 255)
+    Image.fromarray(np.dstack([rgb, alfa * 255]).astype(np.uint8), "RGBA").save(SAIDA / "galaxia.webp", quality=84, method=6)
+
+
+def vazio(w=2400, h=1500):
+    cor = np.zeros((h, w, 3)) + (3, 5, 11)
+    x, y = np.meshgrid(np.arange(w) / h, np.arange(h) / h)
+    cor += np.array((16, 22, 44)) * passo(.45, .8, fbm(x * 2.5, y * 2.5, x * 0 + 6, 6, .6))[..., None]
+    tons = np.array([(170, 195, 255), (255, 255, 255), (255, 232, 200), (255, 204, 160)])
+    for n, bmax, exp in ((8000, .45, 3), (500, .85, 2)):
+        np.add.at(cor, (RNG.integers(1, h - 1, n), RNG.integers(1, w - 1, n)), tons[RNG.choice(4, n)] * (.05 + bmax * RNG.random(n) ** exp)[:, None])
+    Image.fromarray(np.clip(cor, 0, 255).astype(np.uint8)).save(SAIDA / "vazio.jpg", quality=82, optimize=True, progressive=True)
+
+
+NOVOS = ("gelado", "jade", "violeta", "vulcanico", "arido", "sol_azul", "sol_vermelho")
+
 if __name__ == "__main__":
     SAIDA.mkdir(exist_ok=True)
     ceu()
     for t in ("sol", "rochoso", "nublado", "oceano", "deserto", "gigante", "gelo"):
         esfera(t)
+    for t in NOVOS:
+        esfera(t)
+    galaxia()
+    vazio()

@@ -105,12 +105,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-s
 .top li{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);border-radius:16px}
 a{color:#fff;text-underline-offset:4px}"""
 
-# planeta fixo por projeto: (planeta, raio, angulo preferido em graus; 0 = direita, 90 = baixo)
-PLANETAS = {"Painel SCE": ("mercurio", 17, 38), "Engenharia de Dados": ("venus", 28, 180),
-            "Filosofia": ("terra", 30, 350), "AlarMed": ("marte", 25, 238),
-            "Automação de respostas": ("jupiter", 46, 55), "Agência digital": ("netuno", 29, 180)}
-ARTE = {"mercurio": "rochoso", "venus": "nublado", "terra": "oceano",
-        "marte": "deserto", "jupiter": "gigante", "netuno": "gelo"}
+# cada area e um sistema solar; cada projeto tem um corpo fixo: (arte, raio, angulo preferido)
+AREAS = {
+    "faculdade": {"nome": "Faculdade", "sol": "sol", "halo": "#ffb347", "borda": "#6b2600",
+                  "projetos": ("AlarMed", "Engenharia de Dados", "Engenharia de Software", "Filosofia")},
+    "estagio": {"nome": "Estágio", "sol": "sol_azul", "halo": "#6fb0ff", "borda": "#0b2a66",
+                "projetos": ("Painel SCE", "Automação de respostas", "Página interna", GRUPO, "BRAINIAC e NUJEF")},
+    "pessoal": {"nome": "Pessoal", "sol": "sol_vermelho", "halo": "#ff6a3d", "borda": "#4a0d02",
+                "projetos": ("Agência digital", "Glossário Sergipano de Libras")},
+}
+PLANETAS = {"AlarMed": ("deserto", 25, 238), "Engenharia de Dados": ("nublado", 28, 180), "Filosofia": ("oceano", 30, 350),
+            "Engenharia de Software": ("gelado", 22, 60), "Painel SCE": ("rochoso", 19, 38), "Automação de respostas": ("gigante", 44, 55),
+            "Página interna": ("jade", 31, 200), GRUPO: ("vulcanico", 22, 320), "BRAINIAC e NUJEF": ("violeta", 34, 140),
+            "Agência digital": ("gelo", 30, 200), "Glossário Sergipano de Libras": ("arido", 23, 20)}
 
 
 def planeta(nome, x, y, r, uid, angulo=225):
@@ -118,7 +125,7 @@ def planeta(nome, x, y, r, uid, angulo=225):
     return (f'<defs><linearGradient id="s{uid}" gradientUnits="userSpaceOnUse" x1="{x + r:.1f}" y1="{y:.1f}" x2="{x - r:.1f}" y2="{y:.1f}" gradientTransform="rotate({angulo:.0f} {x:.1f} {y:.1f})">'
             '<stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".42" stop-color="#01020a" stop-opacity=".08"/>'
             '<stop offset=".68" stop-color="#01020a" stop-opacity=".72"/><stop offset="1" stop-color="#01020a" stop-opacity=".95"/></linearGradient></defs>'
-            f'<image href="@img/{ARTE[nome]}.png" x="{x - r:.1f}" y="{y - r:.1f}" width="{2 * r}" height="{2 * r}"/>'
+            f'<image href="@img/{nome}.png" x="{x - r:.1f}" y="{y - r:.1f}" width="{2 * r}" height="{2 * r}"/>'
             f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r - .3:.1f}" fill="url(#s{uid})"/>')
 
 
@@ -127,7 +134,7 @@ def icone(nome, uid):
     return f'<svg viewBox="0 0 40 40" aria-hidden="true">{planeta(chave, 20, 20, 18, uid)}</svg>'
 
 
-def orbitas(d):
+def orbitas(d, area):
     """Agrupa os projetos com planeta em aneis, do mais proximo do prazo ao pausado."""
     prox = {}
     for p in sorted(d["prazos"], key=lambda p: p["data"]):
@@ -136,7 +143,7 @@ def orbitas(d):
     com, sem, pausa = {}, [], []
     for p in d["projetos"]:
         nome, status = p["nome"], p["status"]
-        if nome not in PLANETAS or status == "concluído":
+        if nome not in AREAS[area]["projetos"] or status == "concluído":
             continue
         parado = status.startswith("parado")
         if status == "pausado":
@@ -158,14 +165,16 @@ def cruza(a, b):
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
-def radar(d, celular):
+def radar(d, celular, area):
     w, h = (400, 430) if celular else (940, 700)
     cx, cy = w / 2, 205 if celular else 338
     rmin, rmax = ((70, 70), (178, 188)) if celular else ((132, 90), (428, 292))
     sol = 32 if celular else 52
-    aneis = orbitas(d)
-    n = max(len(aneis), 4)
-    raios = [tuple(rmin[e] + (rmax[e] - rmin[e]) * i / (n - 1) for e in (0, 1)) for i in range(n)]
+    aneis = orbitas(d, area)
+    a = AREAS[area]
+    # os aneis ocupam todo o espaco disponivel do sistema
+    fracoes = [i / (len(aneis) - 1) for i in range(len(aneis))] if len(aneis) > 1 else [.5]
+    raios = [tuple(rmin[e] + (rmax[e] - rmin[e]) * f for e in (0, 1)) for f in fracoes]
     pre = "m" if celular else "d"
     s = []
     for i, (tipo, itens) in enumerate(aneis):
@@ -173,9 +182,9 @@ def radar(d, celular):
         laranja = any(x[2] == "parado" for x in itens) and tipo == "sem"
         extra = ' stroke="#ff9d5c" stroke-width="1.2" opacity=".75" stroke-dasharray="5 7"' if laranja else f' stroke="#fff" stroke-width="1" opacity="{.14 if tipo == "pausa" else .3}"' + (' stroke-dasharray="3 7"' if tipo == "sem" else "")
         s.append(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx:.0f}" ry="{ry:.0f}" fill="none"{extra}/>')
-    s.append(f'<defs><radialGradient id="{pre}halo"><stop offset=".48" stop-color="#ffb347" stop-opacity=".8"/><stop offset=".66" stop-color="#ff8a1f" stop-opacity=".24"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient></defs>'
-             f'<circle cx="{cx}" cy="{cy}" r="{sol * 2.1}" fill="url(#{pre}halo)"/><image href="@img/sol.png" x="{cx - sol}" y="{cy - sol}" width="{2 * sol}" height="{2 * sol}"/>'
-             f'<g text-anchor="middle" fill="#fff" font-weight="700" stroke="#6b2600" stroke-width="3" paint-order="stroke"><text x="{cx}" y="{cy}" font-size="{15 if celular else 22}">HOJE</text><text x="{cx}" y="{cy + (14 if celular else 20)}" font-size="{11 if celular else 14}">{d["data"][8:]}/{d["data"][5:7]}</text></g>')
+    s.append(f'<defs><radialGradient id="{pre}halo"><stop offset=".48" stop-color="{a["halo"]}" stop-opacity=".8"/><stop offset=".66" stop-color="{a["halo"]}" stop-opacity=".24"/><stop offset="1" stop-color="{a["halo"]}" stop-opacity="0"/></radialGradient></defs>'
+             f'<circle cx="{cx}" cy="{cy}" r="{sol * 2.1}" fill="url(#{pre}halo)"/><image href="@img/{a["sol"]}.png" x="{cx - sol}" y="{cy - sol}" width="{2 * sol}" height="{2 * sol}"/>'
+             f'<g text-anchor="middle" fill="#fff" font-weight="700" stroke="{a["borda"]}" stroke-width="3" paint-order="stroke"><text x="{cx}" y="{cy}" font-size="{15 if celular else 22}">HOJE</text><text x="{cx}" y="{cy + (14 if celular else 20)}" font-size="{11 if celular else 14}">{d["data"][8:]}/{d["data"][5:7]}</text></g>')
     ocupado = [(cx - sol - 8, cy - sol - 8, cx + sol + 8, cy + sol + 8)]
     corpos, rotulos, ordem = [], [], []
     num = 0
@@ -231,35 +240,203 @@ def fundo():
     return '<div class="fundo" aria-hidden="true"></div>'
 
 
-def pagina(titulo, corpo):
+def pagina(titulo, corpo, classe="sistema"):
     return f"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>{escape(titulo)}</title><style>{CSS}</style></head>
-<body>{fundo()}<main>
+<meta name="robots" content="noindex"><title>{escape(titulo)}</title><style>{CSS}{VOO_CSS}</style></head>
+<body class="{classe}">{fundo()}<main>
 {corpo}
-</main></body></html>
+</main><script>{VOO_JS}</script></body></html>
 """
 
 
-def brief(d, nav, arquivo):
-    grande, _ = radar(d, False)
-    pequeno, ordem = radar(d, True)
-    legenda = "".join(f'<li><strong>{n}</strong>{icone(nome, f"l{n}")}<div><strong>{escape(nome)}</strong><span{" class=w" if estado == "parado" else ""}>{escape(quando)}</span></div></li>'
-                      for n, nome, quando, estado in ordem)
-    top = "".join(f'<li><div><strong>{n}. {escape(t["projeto"])}</strong><span>{(curta(t["prazo"]) + " · ") if t.get("prazo") else ""}{escape(t["acao"])}</span></div>'
-                  + (icone(t["projeto"], f"t{n}") if t["projeto"] in PLANETAS else "") + "</li>"
-                  for n, t in enumerate(d["top3"], 1))
-    prazos = "".join(f'<li><strong>{curta(p["data"])} · {escape(p["projeto"])}</strong><span>{escape(p["acao"])}</span></li>'
-                     for p in sorted(d["prazos"], key=lambda p: p["data"])) or "<li>Nenhum prazo.</li>"
-    todos = "".join(f'<li><strong>{escape(p["nome"])}</strong><span{" class=w" if p["status"].startswith("parado") else ""}>{p["status"]}</span>'
-                    + (f'<span>Próxima ação: {escape(p["acao"])}</span>' if p.get("acao") else "") + "</li>"
-                    for p in d["projetos"])
+VOO_CSS = """
+body{overflow-x:clip}main{transition:transform .62s cubic-bezier(.55,0,.85,.45),opacity .62s ease-in}.fundo{transition:transform .7s ease-in}
+body.sistema main{animation:chega .8s cubic-bezier(.15,.7,.2,1);transform-origin:50% 45vh}body.galaxia main{animation:recua .8s cubic-bezier(.15,.7,.2,1);transform-origin:50% 45vh}
+@keyframes chega{from{transform:scale(.3);opacity:0}}@keyframes recua{from{transform:scale(1.7);opacity:0}}
+body main.mergulho{transform:scale(7);opacity:0}body main.afasta{transform:scale(.35);opacity:0}.voando .fundo{transform:scale(1.35)}.voando.volta .fundo{transform:scale(1)}
+.galaxia .fundo{background-image:url(@img/vazio.jpg)}
+.mapa{position:relative;display:flex;align-items:center;min-height:700px}.mapa h1{position:absolute;top:0;left:0;padding:18px 22px;z-index:1}
+.mapa svg.disco{display:block;width:114%;max-width:none;height:auto;margin:0 -7%;overflow:visible}.mapa svg.disco.alto{display:none}.galaxia .painel{position:relative;z-index:1}
+.astro{cursor:pointer;outline:none}.astro .placa rect{stroke-opacity:.28;transition:stroke-opacity .25s}.astro:hover .placa rect,.astro:focus-visible .placa rect{stroke-opacity:1}
+.astro .corpos{transition:filter .35s}.astro:hover .corpos,.astro:focus-visible .corpos{filter:brightness(1.35) saturate(1.15)}
+.urgente .aura{animation:pulso 2.4s ease-in-out infinite}.urgente .placa rect{stroke-opacity:.7}@keyframes pulso{50%{opacity:.4}}
+.apagado .corpos{opacity:.86}
+.top a{display:block;text-decoration:none}.volta-link{display:inline-block;padding:8px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.24);background:rgba(0,0,0,.35);text-decoration:none}
+.um{margin-top:14px}
+@media(max-width:1100px){.galaxia .topo{grid-template-columns:minmax(0,1fr)}.mapa{min-height:0;padding-top:62px}.mapa svg.disco{width:100%;margin:0}}
+@media(max-width:700px){.mapa svg.disco.largo{display:none}.mapa svg.disco.alto{display:block;width:calc(100% + 32px);margin:0 -16px}}
+@media(prefers-reduced-motion:reduce){body main,.urgente .aura{animation:none!important}main,.fundo{transition:none}}"""
+
+VOO_JS = """(()=>{const calmo=matchMedia("(prefers-reduced-motion: reduce)"),m=document.querySelector("main");
+addEventListener("click",e=>{const a=e.target.closest("a[data-voo]");if(!a||calmo.matches||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();
+const h=a.getAttribute("href"),entra=a.dataset.voo==="entrar";m.style.animation="none";const alvo=[...document.querySelectorAll("a.astro")].find(x=>x.getAttribute("href")===h&&x.getBoundingClientRect().width);const b=m.getBoundingClientRect(),r=((alvo&&alvo.querySelector(".estrela"))||a).getBoundingClientRect();
+m.style.transformOrigin=entra?(r.left+r.width/2-b.left)+"px "+(r.top+r.height/2-b.top)+"px":"50% "+(innerHeight/2-b.top)+"px";
+m.offsetWidth;m.classList.add(entra?"mergulho":"afasta");document.body.classList.add("voando");if(!entra)document.body.classList.add("volta");
+setTimeout(()=>{location.href=new URL(h,location.href).href},600)});
+addEventListener("pageshow",e=>{if(!e.persisted)return;m.classList.remove("mergulho","afasta");m.removeAttribute("style");document.body.classList.remove("voando","volta")})})();"""
+
+
+def area_de(nome):
+    return next(k for k, a in AREAS.items() if nome in a["projetos"])
+
+
+def prazos_de(d, area):
+    return sorted((p for p in d["prazos"] if p["projeto"] in AREAS[area]["projetos"] and p["data"] >= d["data"]), key=lambda p: p["data"])
+
+
+# formato da galaxia (Via Lactea vista de cima, uma espiral barrada); o arte.py usa os mesmos valores
+GIRO, ACHATA = -.3, .64     # inclinacao do disco
+BARRA, R0 = -.36, .17       # angulo e meio comprimento da barra central
+PASSO = 13                  # abertura dos bracos, em graus
+K = 1 / math.tan(math.radians(PASSO))
+# (angulo onde o braco nasce, raio inicial, raio final, forca, largura)
+BRACOS = ((BARRA, R0, .76, 1.2, .031),                      # Escudo-Centauro
+          (BARRA + math.pi, R0, .76, 1.2, .031),            # Perseu
+          (BARRA + math.pi / 2, .21, .68, .42, .017),       # Sagitario-Carina
+          (BARRA + 3 * math.pi / 2, .21, .65, .36, .016),   # Norma
+          (BARRA + 2.4, .35, .52, .55, .012))               # esporao de Orion
+TAMANHO, PLANETA = .72, .78  # escala dos sistemas na galaxia: orbitas e sol, planetas
+# area: (raio no braco, qual braco, deslocamento da placa no computador, no celular)
+POUSO = {"faculdade": (.48, 0, (-190, -200), (48, -285)),
+         "estagio": (.41, 1, (40, 215), (50, 270)),
+         "pessoal": (.53, 1, (300, 70), (-48, -225))}
+
+
+def no_braco(r, i):
+    """Ponto da imagem 2100x1400 sobre o braco i."""
+    t = BRACOS[i][0] + K * math.log(r / R0)
+    u, v = r * math.cos(t), r * math.sin(t) * ACHATA
+    return (.75 + u * math.cos(GIRO) - v * math.sin(GIRO)) * 1400, (.5 + u * math.sin(GIRO) + v * math.cos(GIRO)) * 1400
+
+
+def no_plano(x, y, raio, ang, giro):
+    a, b = raio * math.cos(ang), raio * ACHATA * math.sin(ang)
+    return x + a * math.cos(giro) - b * math.sin(giro), y + a * math.sin(giro) + b * math.cos(giro)
+
+
+def na_galaxia(d, area, destino, quando, conta, classe, alto):
+    a, aneis = AREAS[area], orbitas(d, area)
+    raio_braco, k, desloc, desloc_alto = POUSO[area]
+    x, y = no_braco(raio_braco, k)
+    giro, escala, pre = GIRO, 1.0, f"{'v' if alto else 'h'}-{area}"
+    if alto:  # no celular a galaxia fica em pe (girada 90 graus)
+        x, y, giro, escala, desloc = 1400 - y, x, GIRO + math.pi / 2, 1.3, desloc_alto
+    graus = math.degrees(giro)
+    raios = [(62 + i * 92 / (len(aneis) - 1) if len(aneis) > 1 else 108) * escala * TAMANHO for i in range(len(aneis))]
+    fora = raios[-1] if raios else 90 * escala * TAMANHO
+    sorte = random.Random(area)  # sempre as mesmas estrelas vizinhas
+    graos = ""
+    for _ in range(140):
+        gx, gy = no_plano(x, y, abs(sorte.gauss(0, fora * .8)), sorte.uniform(0, 6.283), giro)
+        graos += f'<circle cx="{gx:.0f}" cy="{gy:.0f}" r="{sorte.choice((1, 1.4, 1.8, 2.5))}" fill="{sorte.choice((a["halo"], "#ffffff", "#cfdcff"))}" opacity="{sorte.uniform(.2, .85):.2f}"/>'
+    orbitas_svg, atras, frente, num = "", "", "", 0
+    for i, (tipo, itens) in enumerate(aneis):
+        r_ = raios[i]
+        ry = r_ * ACHATA
+        for varre, forte in ((0, .66), (1, .28)):  # metade da frente mais visivel que a de tras
+            orbitas_svg += f'<path class="orbita" d="M{x - r_:.1f} {y:.1f}A{r_:.1f} {ry:.1f} 0 0 {varre} {x + r_:.1f} {y:.1f}" transform="rotate({graus:.1f} {x:.1f} {y:.1f})" fill="none" stroke="#dfe8ff" stroke-width="1.5" opacity="{forte}"/>'
+        for nome, _, estado in itens:
+            arte, tam, _ = PLANETAS[nome]
+            ang = math.radians(35 + num * 137)
+            num += 1
+            px, py = no_plano(x, y, r_, ang, giro)
+            tam = tam * .5 * escala * PLANETA * (1 + .18 * math.sin(ang))  # perspectiva
+            g = planeta(arte, px, py, round(tam, 1), f"{pre}-{num}", math.degrees(math.atan2(y - py, x - px)))
+            if estado == "parado":
+                g += f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{tam + 4:.1f}" fill="none" stroke="#ff9d5c" stroke-width="2.5"/>'
+            if math.sin(ang) < 0:
+                atras += g
+            else:
+                frente += g
+    sol = 34 * escala * TAMANHO
+    estrela = (f'<circle class="aura" cx="{x:.1f}" cy="{y:.1f}" r="{sol * 3:.0f}" fill="url(#h-{pre})"/>'
+               f'<image class="estrela" href="@img/{a["sol"]}.png" x="{x - sol:.1f}" y="{y - sol:.1f}" width="{2 * sol:.1f}" height="{2 * sol:.1f}"/>')
+    # placa ligada a estrela por um fio
+    f1, f2 = (52, 41) if alto else (40, 31)
+    largura = max(len(a["nome"]) * f1 * .62, len(quando) * f2 * .56, len(conta) * f2 * .56) + 48
+    altura = f1 + 2 * f2 * 1.3 + 36
+    lx, ly = x + desloc[0], y + desloc[1]
+    esq = min(max(lx - largura / 2, 12), (1400 if alto else 2100) - largura - 12)
+    topo = ly - altura / 2
+    ax, ay = min(max(x, esq + 20), esq + largura - 20), min(max(y, topo), topo + altura)
+    dist = math.hypot(ax - x, ay - y) or 1
+    meio = esq + largura / 2
+    placa = (f'<line x1="{x + (ax - x) / dist * sol * 1.35:.0f}" y1="{y + (ay - y) / dist * sol * 1.35:.0f}" x2="{ax:.0f}" y2="{ay:.0f}" stroke="#fff" stroke-width="2" opacity=".5"/>'
+             f'<g class="placa"><rect x="{esq:.0f}" y="{topo:.0f}" width="{largura:.0f}" height="{altura:.0f}" rx="26" fill="#02040c" fill-opacity=".58" stroke="#fff" stroke-width="2"/>'
+             f'<g text-anchor="middle" font-size="{f2}" fill="#e6e9f5"><text x="{meio:.0f}" y="{topo + f1 + 12:.0f}" font-size="{f1}" font-weight="700" fill="#fff">{a["nome"]}</text>'
+             f'<text x="{meio:.0f}" y="{topo + f1 + 16 + f2 * 1.15:.0f}">{quando}</text><text x="{meio:.0f}" y="{topo + f1 + 16 + f2 * 2.45:.0f}">{conta}</text></g></g>')
+    return (f'<a class="astro{classe}" data-area="{area}" href="{destino}" data-voo="entrar" aria-label="{escape(a["nome"] + ", " + quando + ", " + conta)}">'
+            f'<defs><radialGradient id="h-{pre}"><stop offset=".1" stop-color="{a["halo"]}" stop-opacity=".85"/><stop offset=".4" stop-color="{a["halo"]}" stop-opacity=".28"/><stop offset="1" stop-color="{a["halo"]}" stop-opacity="0"/></radialGradient>'
+            f'<radialGradient id="e-{pre}"><stop offset="0" stop-color="#02040c" stop-opacity=".68"/><stop offset=".55" stop-color="#02040c" stop-opacity=".5"/><stop offset="1" stop-color="#02040c" stop-opacity="0"/></radialGradient></defs>'
+            f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{fora * 1.65:.0f}" ry="{fora * 1.12:.0f}" transform="rotate({graus:.1f} {x:.0f} {y:.0f})" fill="url(#e-{pre})" pointer-events="none"/>'
+            f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{max(fora * 1.35, 105 * escala):.0f}" ry="{max(fora * .95, 80 * escala):.0f}" transform="rotate({graus:.1f} {x:.0f} {y:.0f})" fill="transparent"/>'
+            f'<g class="corpos">{graos}{orbitas_svg}{atras}{estrela}{frente}</g>{placa}</a>')
+
+
+def mapa(d, sistemas, alto):
+    proximos = {k: prazos_de(d, k) for k in AREAS}
+    urgente = min((p[0]["data"] for p in proximos.values() if p), default=None)
+    astros = ""
+    for k, a in AREAS.items():
+        meus = [p for p in d["projetos"] if p["nome"] in a["projetos"] and p["status"] != "concluído"]
+        parados = sum(p["status"].startswith("parado") for p in meus)
+        p = proximos[k]
+        if p:
+            quando = "prazo hoje" if p[0]["data"] == d["data"] else "próximo: " + curta(p[0]["data"])
+        else:
+            quando = "pausado" if meus and all(x["status"] == "pausado" for x in meus) else "sem prazo próximo"
+        conta = f'{len(meus)} {"projeto" if len(meus) == 1 else "projetos"}' + (f' · {parados} {"parado" if parados == 1 else "parados"}' if parados else "")
+        classe = " urgente" if p and p[0]["data"] == urgente else (" apagado" if quando == "pausado" else "")
+        astros += na_galaxia(d, k, f"{sistemas}{k}.html", quando, conta, classe, alto)
+    caixa, vira = ("0 130 1400 1850", ' transform="translate(1400 0) rotate(90)"') if alto else ("0 0 2100 1400", "")
+    return (f'<svg class="disco {"alto" if alto else "largo"}" viewBox="{caixa}" role="group" aria-label="Galáxia com os sistemas">'
+            f'<image class="via" href="@img/galaxia.webp" width="2100" height="1400"{vira}/>{astros}</svg>')
+
+
+def item_prazo(p):
+    return f'<li><strong>{curta(p["data"])} · {escape(p["projeto"])}</strong><span>{escape(p["acao"])}</span></li>'
+
+
+def item_top(n, t, destino=None):
+    miolo = f'<strong>{n}. {escape(t["projeto"])}</strong><span>{(curta(t["prazo"]) + " · ") if t.get("prazo") else ""}{escape(t["acao"])}</span>'
+    if destino:
+        miolo = f'<a href="{destino}" data-voo="entrar">{miolo}</a>'
+    return f'<li><div>{miolo}</div>{icone(t["projeto"], f"t{n}")}</li>'
+
+
+def galaxia(d, sistemas, arquivo, nav=""):
+    top = "".join(item_top(n, t, f'{sistemas}{area_de(t["projeto"])}.html') for n, t in enumerate(d["top3"], 1))
+    prazos = "".join(item_prazo(p) for p in sorted(d["prazos"], key=lambda p: p["data"])) or "<li>Nenhum prazo.</li>"
     return pagina(f'Brief de {longa(d["data"])}', f"""{nav}
-<div class="topo"><section class="ceu"><h1>Radar de prazos</h1>{grande}{pequeno}<ol class="legenda">{legenda}</ol></section>
+<div class="topo"><section class="mapa" aria-label="Sistemas"><h1>Galáxia de projetos</h1>{mapa(d, sistemas, False)}{mapa(d, sistemas, True)}</section>
 <aside class="painel"><p class="data">{longa(d["data"])}</p><p class="destaque">{escape(d["destaque"])}</p>
 <h2>Top 3 do dia</h2><ol class="top">{top}</ol><a href="{arquivo}">Arquivo de dias</a></aside></div>
-<div class="baixo"><section class="bloco"><h2>Prazos em 7 dias</h2><ul class="lista">{prazos}</ul></section>
-<section class="bloco"><h2>Projetos</h2><ul class="lista grade">{todos}</ul></section></div>""")
+<section class="bloco um"><h2>Prazos em 7 dias</h2><ul class="lista grade">{prazos}</ul></section>""", "galaxia")
+
+
+def sistema(d, area, volta, arquivo):
+    a = AREAS[area]
+    grande, _ = radar(d, False, area)
+    pequeno, ordem = radar(d, True, area)
+    legenda = "".join(f'<li><strong>{n}</strong>{icone(nome, f"l{n}")}<div><strong>{escape(nome)}</strong><span{" class=w" if estado == "parado" else ""}>{escape(quando)}</span></div></li>'
+                      for n, nome, quando, estado in ordem)
+    prazos = "".join(item_prazo(p) for p in prazos_de(d, area)) or "<li>Nenhum prazo em 7 dias.</li>"
+    top = "".join(item_top(n, t) for n, t in enumerate(d["top3"], 1) if t["projeto"] in a["projetos"])
+    top = f'<h2>No Top 3 do dia</h2><ol class="top">{top}</ol>' if top else ""
+    todos = "".join(f'<li><strong>{escape(p["nome"])}</strong><span{" class=w" if p["status"].startswith("parado") else ""}>{p["status"]}</span>'
+                    + (f'<span>Próxima ação: {escape(p["acao"])}</span>' if p.get("acao") else "") + "</li>"
+                    for p in d["projetos"] if p["nome"] in a["projetos"])
+    return pagina(f'{a["nome"]} · {longa(d["data"])}', f"""<nav><a class="volta-link" href="{volta}" data-voo="sair">← Galáxia</a></nav>
+<div class="topo"><section class="ceu"><h1>Sistema {a["nome"]}</h1>{grande}{pequeno}<ol class="legenda">{legenda}</ol></section>
+<aside class="painel"><p class="data">{longa(d["data"])}</p><h2>Prazos em 7 dias</h2><ul class="lista">{prazos}</ul>{top}<a href="{arquivo}">Arquivo de dias</a></aside></div>
+<section class="bloco um"><h2>Projetos</h2><ul class="lista grade">{todos}</ul></section>""")
+
+
+def gravar(caminho, html):
+    destino = RAIZ / caminho
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(html.replace("@img/", "../" * caminho.count("/") + "img/"), encoding="utf-8")
 
 
 def main():
@@ -267,13 +444,16 @@ def main():
     dias = [carregar(a) for a in sorted((RAIZ / "dados").glob("*.json"), reverse=True)]
     if not dias:
         sys.exit("nenhum dado em dados/")
-    (RAIZ / "dias").mkdir(exist_ok=True)
     for d in dias:
-        nav = '<nav><a href="../index.html">Hoje</a></nav>'
-        (RAIZ / "dias" / f'{d["data"]}.html').write_text(brief(d, nav, "../arquivo.html").replace("@img/", "../img/"), encoding="utf-8")
-    (RAIZ / "index.html").write_text(brief(dias[0], "", "arquivo.html").replace("@img/", "img/"), encoding="utf-8")
+        dia = d["data"]
+        gravar(f"dias/{dia}.html", galaxia(d, f"{dia}/", "../arquivo.html", '<nav><a href="../index.html">Hoje</a></nav>'))
+        for k in AREAS:
+            gravar(f"dias/{dia}/{k}.html", sistema(d, k, f"../{dia}.html", "../../arquivo.html"))
+    gravar("index.html", galaxia(dias[0], "sistemas/", "arquivo.html"))
+    for k in AREAS:
+        gravar(f"sistemas/{k}.html", sistema(dias[0], k, "../index.html", "../arquivo.html"))
     links = "".join(f'<li><a href="dias/{d["data"]}.html">{longa(d["data"])}</a><span>{escape(d["destaque"])}</span></li>' for d in dias)
-    (RAIZ / "arquivo.html").write_text(pagina("Arquivo", f'<nav><a href="index.html">Hoje</a></nav><section class="bloco arq"><h1>Arquivo</h1><ul class="lista">{links}</ul></section>').replace("@img/", "img/"), encoding="utf-8")
+    gravar("arquivo.html", pagina("Arquivo", f'<nav><a href="index.html">Hoje</a></nav><section class="bloco arq"><h1>Arquivo</h1><ul class="lista">{links}</ul></section>', "arquivo"))
     print(f"ok: {len(dias)} dia(s)")
 
 

@@ -25,7 +25,29 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-s
 .painel,.bloco,.legenda li{background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 55%,rgba(255,255,255,.08)),rgba(0,0,0,.14);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 12px 36px rgba(8,4,30,.25)}
 .painel,.bloco{border-radius:26px;padding:22px}.legenda li{border-radius:16px}.legenda span{color:var(--mute)}.legenda span.w,span.w{color:#ffb783}
 .top li{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);border-radius:16px}
-a{color:#fff;text-underline-offset:4px}</style></head>
-<body><div class="fundo" aria-hidden="true"></div><main>
+a{color:#fff;text-underline-offset:4px}
+body{overflow-x:clip}main{transition:transform .62s cubic-bezier(.55,0,.85,.45),opacity .62s ease-in}.fundo{transition:transform .7s ease-in}
+body.sistema main{animation:chega .8s cubic-bezier(.15,.7,.2,1);transform-origin:50% 45vh}body.galaxia main{animation:recua .8s cubic-bezier(.15,.7,.2,1);transform-origin:50% 45vh}
+@keyframes chega{from{transform:scale(.3);opacity:0}}@keyframes recua{from{transform:scale(1.7);opacity:0}}
+body main.mergulho{transform:scale(7);opacity:0}body main.afasta{transform:scale(.35);opacity:0}.voando .fundo{transform:scale(1.35)}.voando.volta .fundo{transform:scale(1)}
+.galaxia .fundo{background-image:url(img/vazio.jpg)}
+.mapa{position:relative;display:flex;align-items:center;min-height:700px}.mapa h1{position:absolute;top:0;left:0;padding:18px 22px;z-index:1}
+.mapa svg.disco{display:block;width:114%;max-width:none;height:auto;margin:0 -7%;overflow:visible}.mapa svg.disco.alto{display:none}.galaxia .painel{position:relative;z-index:1}
+.astro{cursor:pointer;outline:none}.astro .placa rect{stroke-opacity:.28;transition:stroke-opacity .25s}.astro:hover .placa rect,.astro:focus-visible .placa rect{stroke-opacity:1}
+.astro .corpos{transition:filter .35s}.astro:hover .corpos,.astro:focus-visible .corpos{filter:brightness(1.35) saturate(1.15)}
+.urgente .aura{animation:pulso 2.4s ease-in-out infinite}.urgente .placa rect{stroke-opacity:.7}@keyframes pulso{50%{opacity:.4}}
+.apagado .corpos{opacity:.86}
+.top a{display:block;text-decoration:none}.volta-link{display:inline-block;padding:8px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.24);background:rgba(0,0,0,.35);text-decoration:none}
+.um{margin-top:14px}
+@media(max-width:1100px){.galaxia .topo{grid-template-columns:minmax(0,1fr)}.mapa{min-height:0;padding-top:62px}.mapa svg.disco{width:100%;margin:0}}
+@media(max-width:700px){.mapa svg.disco.largo{display:none}.mapa svg.disco.alto{display:block;width:calc(100% + 32px);margin:0 -16px}}
+@media(prefers-reduced-motion:reduce){body main,.urgente .aura{animation:none!important}main,.fundo{transition:none}}</style></head>
+<body class="arquivo"><div class="fundo" aria-hidden="true"></div><main>
 <nav><a href="index.html">Hoje</a></nav><section class="bloco arq"><h1>Arquivo</h1><ul class="lista"><li><a href="dias/2026-12-04.html">4 de dezembro de 2026</a><span>Reunião de finalização do Painel SCE hoje; segunda concentra Engenharia de Dados e Filosofia</span></li></ul></section>
-</main></body></html>
+</main><script>(()=>{const calmo=matchMedia("(prefers-reduced-motion: reduce)"),m=document.querySelector("main");
+addEventListener("click",e=>{const a=e.target.closest("a[data-voo]");if(!a||calmo.matches||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();
+const h=a.getAttribute("href"),entra=a.dataset.voo==="entrar";m.style.animation="none";const alvo=[...document.querySelectorAll("a.astro")].find(x=>x.getAttribute("href")===h&&x.getBoundingClientRect().width);const b=m.getBoundingClientRect(),r=((alvo&&alvo.querySelector(".estrela"))||a).getBoundingClientRect();
+m.style.transformOrigin=entra?(r.left+r.width/2-b.left)+"px "+(r.top+r.height/2-b.top)+"px":"50% "+(innerHeight/2-b.top)+"px";
+m.offsetWidth;m.classList.add(entra?"mergulho":"afasta");document.body.classList.add("voando");if(!entra)document.body.classList.add("volta");
+setTimeout(()=>{location.href=new URL(h,location.href).href},600)});
+addEventListener("pageshow",e=>{if(!e.persisted)return;m.classList.remove("mergulho","afasta");m.removeAttribute("style");document.body.classList.remove("voando","volta")})})();</script></body></html>
