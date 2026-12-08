@@ -1,0 +1,25 @@
+{
+  "data": "2026-12-08",
+  "destaque": "Entrega final e apresentação do AlarMed são hoje",
+  "prazos": [
+    {"data": "2026-12-08", "projeto": "AlarMed", "acao": "Entrega final e apresentação"}
+  ],
+  "top3": [
+    {"projeto": "AlarMed", "prazo": "2026-12-08", "acao": "Conferir o pacote final, entregar e apresentar o front-end"},
+    {"projeto": "Engenharia de Dados", "acao": "Confirmar a entrega da Parte 3"},
+    {"projeto": "Painel SCE", "acao": "Fechar as pendências do painel"}
+  ],
+  "projetos": [
+    {"nome": "AlarMed", "status": "em finalização", "acao": "Entregar e apresentar o front-end"},
+    {"nome": "Engenharia de Dados", "status": "em andamento", "acao": "Confirmar a entrega da Parte 3"},
+    {"nome": "Engenharia de Software", "status": "em finalização", "acao": "Concluir a entrega do AlarMed"},
+    {"nome": "Filosofia", "status": "em andamento"},
+    {"nome": "Painel SCE", "status": "em finalização", "acao": "Fechar as pendências do painel"},
+    {"nome": "Página interna", "status": "em andamento", "acao": "Gerar as seções restantes"},
+    {"nome": "BRAINIAC e NUJEF", "status": "em andamento"},
+    {"nome": "Automação de respostas", "status": "parado há 14+ dias", "acao": "Retomar a migração"},
+    {"nome": "Automações internas", "status": "em andamento"},
+    {"nome": "Agência digital", "status": "pausado"},
+    {"nome": "Glossário Sergipano de Libras", "status": "pausado"}
+  ]
+}
