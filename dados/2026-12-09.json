@@ -1,0 +1,23 @@
+{
+  "data": "2026-12-09",
+  "destaque": "Os prazos do AlarMed e de Engenharia de Dados passaram, sem confirmação de entrega",
+  "prazos": [],
+  "top3": [
+    {"projeto": "AlarMed", "acao": "Confirmar a entrega final e a apresentação"},
+    {"projeto": "Engenharia de Dados", "acao": "Confirmar a entrega da Parte 3"},
+    {"projeto": "Automação de respostas", "acao": "Retomar a migração ou combinar uma pausa"}
+  ],
+  "projetos": [
+    {"nome": "AlarMed", "status": "em finalização", "acao": "Confirmar a entrega final"},
+    {"nome": "Engenharia de Dados", "status": "em andamento", "acao": "Confirmar a entrega da Parte 3"},
+    {"nome": "Engenharia de Software", "status": "em finalização", "acao": "Concluir a entrega do AlarMed"},
+    {"nome": "Filosofia", "status": "em andamento"},
+    {"nome": "Painel SCE", "status": "em finalização", "acao": "Fechar as pendências do painel"},
+    {"nome": "Página interna", "status": "em andamento", "acao": "Gerar as seções restantes"},
+    {"nome": "BRAINIAC e NUJEF", "status": "em andamento"},
+    {"nome": "Automação de respostas", "status": "parado há 14+ dias", "acao": "Retomar a migração"},
+    {"nome": "Automações internas", "status": "em andamento"},
+    {"nome": "Agência digital", "status": "pausado"},
+    {"nome": "Glossário Sergipano de Libras", "status": "pausado"}
+  ]
+}
