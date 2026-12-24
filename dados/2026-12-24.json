@@ -1,0 +1,32 @@
+{
+  "data": "2026-12-24",
+  "destaque": "Sem prazos nos próximos 7 dias; a Página interna passa a contar como parada",
+  "prazos": [],
+  "top3": [
+    {
+      "projeto": "Página interna",
+      "acao": "Adicionar o filtro de data ao painel"
+    },
+    {
+      "projeto": "Automação de respostas",
+      "acao": "Retomar a migração ou combinar uma pausa"
+    },
+    {
+      "projeto": "Painel SCE",
+      "acao": "Registrar o resultado da reunião e fechar"
+    }
+  ],
+  "projetos": [
+    {"nome": "AlarMed", "status": "parado há 14+ dias", "acao": "Confirmar a entrega final"},
+    {"nome": "Engenharia de Dados", "status": "concluído"},
+    {"nome": "Engenharia de Software", "status": "parado há 14+ dias", "acao": "Confirmar se a disciplina está encerrada"},
+    {"nome": "Filosofia", "status": "parado há 14+ dias", "acao": "Confirmar se a disciplina está encerrada"},
+    {"nome": "Painel SCE", "status": "em finalização", "acao": "Registrar o resultado da reunião e fechar"},
+    {"nome": "Página interna", "status": "parado há 14+ dias", "acao": "Adicionar o filtro de data ao painel"},
+    {"nome": "BRAINIAC e NUJEF", "status": "parado há 14+ dias", "acao": "Atualizar o andamento da distribuição"},
+    {"nome": "Automação de respostas", "status": "parado há 14+ dias", "acao": "Retomar a migração"},
+    {"nome": "Automações internas", "status": "em andamento"},
+    {"nome": "Agência digital", "status": "pausado"},
+    {"nome": "Glossário Sergipano de Libras", "status": "pausado"}
+  ]
+}
